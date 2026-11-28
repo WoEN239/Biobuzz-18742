@@ -26,6 +26,7 @@ public final class Constants {
 
     public final static String activeIntakeMotor = "intake";
     public final static String shooterMotor = "shooterMotor";
+    public final static String shooterMotor2 = "shooterMotor2";
     public final static String shooterServo = "shooterServo";
     public final static String shooterDoorServo = "shooterDoorServo";
     public final static String transferMotor = "transfer";

@@ -19,6 +19,7 @@ import org.firstinspires.ftc.teamcode.blaze.Anotations.HardwareConfig;
 import org.firstinspires.ftc.teamcode.blaze.AutoWire.ElectronicsConfig;
 import org.firstinspires.ftc.teamcode.blaze.BlazeCore;
 import org.firstinspires.ftc.teamcode.blaze.Controllers.PIDFController;
+import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.PowerTrainSubsystem.ActuatorGroup;
 import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.PowerTrainSubsystem.PowerTrain;
 import org.firstinspires.ftc.teamcode.common.parts.ActiveIntakeModule;
 import org.firstinspires.ftc.teamcode.common.parts.DriveTrain;
@@ -73,14 +74,27 @@ public class FullHardwareConfig extends ElectronicsConfig {
                 .zeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT)
                 .encoderReversed(true)//69,4000
                 .build();
+
+        SmartMotor shooterMotor2 = new SmartMotor.builder(hardwareMap,Constants.shooterMotor2)
+                .copy(shooterMotor)
+                .direction(DcMotorSimple.Direction.REVERSE)
+                .build();
         //1 - 90
         //0.65- 55
 
         //mine plow min 0 max 0.58
 
         PowerTrain shooterPowerTrain = new PowerTrain.builder(hardwareMap,Constants.shooterPowerTrain)
+                .startGroup("shooterMotors")
                 .addActuator(shooterMotor)
+                .addActuator(shooterMotor2)
+                .setGroupLeader(shooterMotor.getID())
+                .setGroupPositionMode(ActuatorGroup.PositionMode.LEADER)
+                .endGroup()
+                .startGroup("shooterServos")
                 .addServo(Constants.shooterServo, Servo.Direction.REVERSE,55,0.65,90,1)
+                .addServo(Constants.shooterServo + "2", Servo.Direction.REVERSE,55,0.65,90,1)
+                .endGroup()
                 .addActuator(new SmartServo.builder(hardwareMap,Constants.shooterDoorServo)
                         .setPwmRange(500,2500)
                         .setScale(range,0,0.38,1).build())
@@ -88,7 +102,6 @@ public class FullHardwareConfig extends ElectronicsConfig {
 
         PowerTrain transferPower = new PowerTrain.builder(hardwareMap,Constants.transferPowerTrain)
                 .addMotor(Constants.transferMotor, DcMotorSimple.Direction.REVERSE)
-                .addMotor(Constants.transferMotor + "2", DcMotorSimple.Direction.REVERSE)
                 .autowireTo(Transfer.class).build();
 
         double maxTurretRangeScale = 360;

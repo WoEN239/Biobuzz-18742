@@ -12,6 +12,7 @@ import org.firstinspires.ftc.teamcode.blaze.Anotations.Command;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.InitWithTelemetry;
 import org.firstinspires.ftc.teamcode.blaze.Controllers.Controller;
 import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.BlazingModule;
+import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.PowerTrainSubsystem.ActuatorGroup;
 
 import java.util.function.Supplier;
 
@@ -21,12 +22,14 @@ import java.util.function.Supplier;
 public class Shooter extends BlazingModule {
 
     @AutowireActuator
-    SmartMotor shooterMotor;
-
-    public static Pose targetPose = new Pose(0,0);
+    ActuatorGroup shooterMotors;
 
     @AutowireActuator
-    SmartServo shooterServo;
+    SmartMotor shooterMotor;
+
+
+    @AutowireActuator
+    ActuatorGroup shooterServos;
 
     @AutowireActuator
     SmartServo shooterDoorServo;
@@ -40,10 +43,10 @@ public class Shooter extends BlazingModule {
     @Command
     public void setRPM(double rpm){
         if(rpm != 0){
-            shooterMotor.setTarget(rpm);
+            shooterMotors.setTarget(rpm);
         }
         else{
-            shooterMotor.setPower(0);
+            shooterMotors.setPower(0);
         }
 
     }
@@ -66,7 +69,7 @@ public class Shooter extends BlazingModule {
     }
 
     public void setShooterPosition(double position){
-        shooterServo.setTarget(position);
+        shooterServos.setTarget(position);
     }
 
     @Command
@@ -82,12 +85,11 @@ public class Shooter extends BlazingModule {
 
     @Override
     public void update() {
-        shooterMotor.update();
 
     }
 
     public void setController(Controller controller){
-        shooterMotor.setController(controller);
+        shooterMotors.setController(controller);
     }
 
     @Override
