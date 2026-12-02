@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.common.parts;
 
 
 
+import com.acmerobotics.dashboard.config.Config;
+
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.blaze.Actuators.SmartMotor;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireActuator;
@@ -14,7 +16,7 @@ import org.firstinspires.ftc.teamcode.common.config.Constants;
 
 @BlazeModule
 @InitWithTelemetry
-
+@Config
 public class Transfer extends BlazingModule {
 
 
@@ -23,8 +25,9 @@ public class Transfer extends BlazingModule {
 
     double power = 1;
 
+    public static double suckPower = 0.7;
     public void suck(){
-        powerTrain.setPower(power);
+        powerTrain.setPower(suckPower);
     }
 
     public void stop(){

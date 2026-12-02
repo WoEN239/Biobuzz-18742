@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.common.parts;
 
 
+import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.math.Pose;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -18,14 +19,15 @@ import java.util.function.Supplier;
 
 @BlazeModule
 @InitWithTelemetry
-
+@Config
 public class Shooter extends BlazingModule {
 
-    @AutowireActuator
-    ActuatorGroup shooterMotors;
 
     @AutowireActuator
     SmartMotor shooterMotor;
+
+    @AutowireActuator
+    SmartMotor shooterMotor2;
 
 
     @AutowireActuator
@@ -33,8 +35,8 @@ public class Shooter extends BlazingModule {
 
     @AutowireActuator
     SmartServo shooterDoorServo;
-    public static double closePosition = 0;
-    public static double openPosition = 1;
+    public static double closePosition = 0.18;
+    public static double openPosition = 0.37;
 
     Supplier<Double> rpmSupplier = null;
 
@@ -43,10 +45,12 @@ public class Shooter extends BlazingModule {
     @Command
     public void setRPM(double rpm){
         if(rpm != 0){
-            shooterMotors.setTarget(rpm);
+            shooterMotor.setTarget(rpm);
+            shooterMotor2.setTarget(rpm);
         }
         else{
-            shooterMotors.setPower(0);
+            shooterMotor2.setPower(0);
+            shooterMotor.setPower(0);
         }
 
     }
@@ -85,19 +89,22 @@ public class Shooter extends BlazingModule {
 
     @Override
     public void update() {
-
+        shooterMotor.update();
+        shooterMotor2.update();
     }
 
     public void setController(Controller controller){
-        shooterMotors.setController(controller);
+        //2C 0E
     }
 
     @Override
     public void addTelemetry() {
         super.addTelemetry();
         telemetry.addData("Power",shooterMotor.getPower());
+        telemetry.addData("Power2",shooterMotor2.getPower());
         telemetry.addData("Amps",shooterMotor.getDcMotor().getCurrent(CurrentUnit.AMPS));
         telemetry.addData("Speed",shooterMotor.getTarget());
+        telemetry.addData("Speed2",shooterMotor2.getTarget());
         telemetry.addData("Controller",shooterMotor.getController());
         telemetry.addData("Door target",shooterDoorServo.getTarget());
     }

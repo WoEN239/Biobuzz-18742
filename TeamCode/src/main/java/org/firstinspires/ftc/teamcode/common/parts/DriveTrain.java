@@ -1,10 +1,13 @@
 package org.firstinspires.ftc.teamcode.common.parts;
 
 
+import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.teamcode.blaze.Actuators.SmartMotor;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireActuator;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireCustom;
@@ -27,6 +30,8 @@ public class DriveTrain extends BlazingModule {
     SmartMotor rr;
 
 
+    @AutowireCustom
+     GoBildaPinpointDriver pinpoint;
     //IMU imu;
     public static double maxPower = 1;
 
@@ -54,6 +59,23 @@ public class DriveTrain extends BlazingModule {
         rf.setPower(frontRightPower * maxPower);
         lr.setPower(backLeftPower * maxPower);
         rr.setPower(backRightPower * maxPower);
+    }
+
+
+    public void fieldCentric(double forward, double strafe, double yaw){
+        pinpoint.update();
+        double botHeading = -pinpoint.getHeading(AngleUnit.RADIANS);
+        double strafeRot = strafe * Math.cos(botHeading) - forward * Math.sin(botHeading);
+        double forwardRot = strafe * Math.sin(botHeading) + forward * Math.cos(botHeading);
+        moveRobot(forwardRot,strafeRot,yaw);
+    }
+
+    public GoBildaPinpointDriver getPP(){
+        return pinpoint;
+    }
+
+    public void reset(){
+        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.RADIANS, 0));
     }
 
     @Override

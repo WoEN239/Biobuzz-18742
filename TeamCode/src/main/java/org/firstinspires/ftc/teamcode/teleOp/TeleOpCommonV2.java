@@ -24,8 +24,8 @@ import org.firstinspires.ftc.teamcode.common.parts.Turret;
 @Config
 public class TeleOpCommonV2 extends BlazeCommon {
     public static double position = 180;
-    public static double shooterPosition = 57;
-    public static double shooterTarget = 3500;
+    public static double shooterPosition = 55;
+    public static double shooterTarget = 1780;
     public static Pose tagretPose = new Pose(0,0);
     public static Pose resetPose = new Pose(8,8);
     double azimuth = 0;
@@ -40,8 +40,6 @@ public class TeleOpCommonV2 extends BlazeCommon {
     @AutowireCustom(name = "follower")
     Follower follower;
 
-    @AutowireCustom(name = "imu")
-    IMU imu;
 
 
 
@@ -78,6 +76,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
     @Override
     public void update() {
+        driveTrain.getPP().update();
 
         long startTime = System.currentTimeMillis();
         super.update();
@@ -95,39 +94,33 @@ public class TeleOpCommonV2 extends BlazeCommon {
         } else if (gamepad1.left_bumper) {
             intake.mineplowUp();
 
+
+            intake.outtake();
+
+        } else {
             if(gamepad1.cross){
                 transfer.unload();
             }
             else{
                 transfer.stop();
             }
-            intake.outtake();
-
-        } else {
             intake.stop();
             transfer.stop();
             intake.mineplowUp();
         }
 
         shooter.setShooterPosition(shooterPosition);
-        shooter.setRPM(-shooterTarget);
+        shooter.setRPM(shooterTarget);
         turret.setPosition(position);
         if(gamepad1.squareWasPressed()){
             isCkining = !isCkining;
             shooter.toggle();
         }
 
-        if (gamepad1.circleWasPressed()){
-            shouldFollowTarget = !shouldFollowTarget;
-        }
 
-        if(shouldFollowTarget){
-            AzimuthDistance ad = PointCalculator.CalculateAzimuthAndDist(follower.pose(),tagretPose);
-            yaw =imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-            turning = targetController.calculate(ad.getAzimuth(),yaw);
-            driveTrain.moveRobot(gamepad1.left_stick_y,-gamepad1.left_stick_x,turning );
+        if(gamepad1.circleWasPressed()){
+            driveTrain.reset();
         }
-
         if(gamepad1.dpadUpWasPressed()){
             follower.setPose(resetPose);
         }
@@ -146,7 +139,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
         telemetry.addData("Position" , follower.pose());
         telemetry.addData("IS KICKING ",isCkining);
         telemetry.addData("azimuth",azimuth);
-        telemetry.addData("yaw",yaw);
+        telemetry.addData("yaw",driveTrain.getPP().getHeading(AngleUnit.RADIANS));
         telemetry.addData("Power to rotate",turning);
         super.addTelemetry();
     }
