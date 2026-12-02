@@ -76,7 +76,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
     @Override
     public void update() {
-        driveTrain.getPP().update();
+
 
         long startTime = System.currentTimeMillis();
         super.update();
