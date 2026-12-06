@@ -4,16 +4,11 @@ package org.firstinspires.ftc.teamcode.Modules.Flywheel;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.pedropathing.math.Vector;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-import com.qualcomm.robotcore.util.Range;
 
 
 import org.firstinspires.ftc.teamcode.PIDFController;
@@ -22,9 +17,10 @@ import java.util.function.Supplier;
 
 
 @Config
-@Configurable
+
 public class Flywheel {
-    public static PIDFController pidfController = new PIDFController(0.01, 0, 0, 0.00039);
+    public static PIDFController pidL = new PIDFController(0.01, 0, 0, 0.00039);
+    public static PIDFController pidR = new PIDFController(0.01, 0, 0, 0.00039);
 
     public static boolean debug = false;
 
@@ -46,7 +42,8 @@ public class Flywheel {
     public static double yGoalFar = -68;
 
 
-    private DcMotorEx shooter;
+    private DcMotorEx shooterL;
+    private DcMotorEx shooterR;
     private Servo servo;
 
     public static boolean usingK = false;
@@ -58,7 +55,8 @@ public class Flywheel {
     Supplier<Pose> vel;
 
     public void start(HardwareMap hardwareMap, Supplier<Pose> pose, Supplier<Pose> vel) {
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
+        shooterL = hardwareMap.get(DcMotorEx.class, "shooter");
+        shooterR = hardwareMap.get(DcMotorEx.class, "shooterR");
 
         servo = hardwareMap.get(Servo.class, "angle");
 
@@ -123,11 +121,19 @@ public class Flywheel {
         }
 
 
-        pidfController.setOutputLimits(0, 1);
-        pidfController.setSetpoint(velShooter);
-        double power = pidfController.calculate(shooter.getVelocity());
+        pidL.setOutputLimits(0, 1);
+        pidL.setSetpoint(velShooter);
+        double powerL = pidL.calculate(shooterL.getVelocity());
 
-        shooter.setPower(power);
+        shooterL.setPower(powerL);
+
+
+        pidR.setOutputLimits(0, 1);
+        pidR.setSetpoint(velShooter);
+        double powerR = pidR.calculate(shooterR.getVelocity());
+
+        shooterR.setPower(powerR);
+
 
         servo.setPosition(servoPose);
 
@@ -139,7 +145,7 @@ public class Flywheel {
             packet.put("Target Velocity", velShooter);
 
 
-            packet.put("Current Velocity ", shooter.getVelocity());
+            packet.put("Current Velocity ", shooterL.getVelocity());
             packet.put("distance", distToTarget);
             packet.put("far", distToTarget > 120);
 
