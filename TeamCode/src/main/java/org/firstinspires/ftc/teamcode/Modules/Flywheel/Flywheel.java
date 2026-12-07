@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.Modules.Flywheel;
 
 
+import static java.lang.Math.sqrt;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
@@ -11,6 +13,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.teamcode.Modules.Odometry.Pinpoint;
 import org.firstinspires.ftc.teamcode.PIDFController;
 
 import java.util.function.Supplier;
@@ -51,17 +55,18 @@ public class Flywheel {
     public static double kT = 0;
 
 
-    Supplier<Pose> pose;
-    Supplier<Pose> vel;
 
-    public void start(HardwareMap hardwareMap, Supplier<Pose> pose, Supplier<Pose> vel) {
+
+    Pinpoint pinpoint = new Pinpoint();
+
+    public void start(HardwareMap hardwareMap, Pinpoint pinpoint) {
         shooterL = hardwareMap.get(DcMotorEx.class, "shooter");
         shooterR = hardwareMap.get(DcMotorEx.class, "shooterR");
 
         servo = hardwareMap.get(Servo.class, "angle");
 
-        this.vel = vel;
-        this.pose = pose;
+        this.pinpoint = pinpoint;
+
 
 
     }
@@ -86,25 +91,28 @@ public class Flywheel {
     public void update() {
 
 
-        Vector robotVel = vel.get().toVector2D().toVector();
 
-        Pose goal;
 
-        if (usingK) {
+
+
+       /* if (usingK) {
             goal = new Pose(Flywheel.xGoal + kT * robotVel.toVector2D().x(), Flywheel.yGoal + kT * robotVel.toVector2D().y(), 0);
         } else {
             goal = new Pose(Flywheel.xGoal, Flywheel.yGoal);
         }
 
-        double distToTarget = pose.get().distance(goal);///add for future
-        FtcDashboard.getInstance().getTelemetry().addData("goal + X", goal.x());
-        FtcDashboard.getInstance().getTelemetry().addData("goal + Y", goal.y());
+        */
+
+
+        double distToTarget = sqrt(pinpoint.getPose2D().getX(DistanceUnit.INCH)*pinpoint.getPose2D().getX(DistanceUnit.INCH) +
+                pinpoint.getPose2D().getY(DistanceUnit.INCH)*pinpoint.getPose2D().getY(DistanceUnit.INCH));///add for future
+       // FtcDashboard.getInstance().getTelemetry().addData("goal + X", goal.x());
+       // FtcDashboard.getInstance().getTelemetry().addData("goal + Y", goal.y());
 
 
         if (distToTarget > 120) {
-            Pose robotPose = pose.get();
-            double dX = xGoal - robotPose.x();
-            double dY = yGoal - robotPose.y();
+            double dX = xGoal - pinpoint.getPose2D().getX(DistanceUnit.INCH);
+            double dY = yGoal -  pinpoint.getPose2D().getY(DistanceUnit.INCH);
 
             double absoluteAngleToGoal = Math.atan2(dY, dX);
 
