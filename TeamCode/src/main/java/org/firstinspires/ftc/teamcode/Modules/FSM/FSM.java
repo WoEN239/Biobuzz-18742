@@ -9,6 +9,7 @@ import org.firstinspires.ftc.teamcode.Modules.Flywheel.Flywheel;
 import org.firstinspires.ftc.teamcode.Modules.Flywheel.FlywheelConstants;
 import org.firstinspires.ftc.teamcode.Modules.Odometry.Pinpoint;
 import org.firstinspires.ftc.teamcode.Modules.Transfer.Transfer;
+import org.firstinspires.ftc.teamcode.Modules.Turret.Turret;
 
 import java.util.function.Supplier;
 
@@ -17,6 +18,7 @@ public class FSM {
     Brush brush = new Brush();
     Flywheel flywheel = new Flywheel();
     Transfer transfer = new Transfer();
+    Turret turret = new Turret();
     public HardwareMap hardwareMap;
 
     ElapsedTime timer = new ElapsedTime();
@@ -38,9 +40,10 @@ public class FSM {
     public void start(HardwareMap hardwareMap){
         this.hardwareMap = hardwareMap;
         brush.start(hardwareMap);
-        flywheel.start(hardwareMap,()-> pose.get(), ()->vel.get());
+        flywheel.start(hardwareMap, pinpoint);
         transfer.start(hardwareMap);
         pinpoint.start(hardwareMap);
+        turret.start(hardwareMap);
     }
 
 
@@ -83,6 +86,10 @@ public class FSM {
         updateStates();
 
 
+        ///тут написать угол расчет
+        turret.setPosition(0.5);
+
+        turret.update(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
         transfer.update();
         brush.update();
         flywheel.update();
