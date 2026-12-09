@@ -9,7 +9,7 @@ public class Brush {
 
     DcMotorEx brush;
     public void start(HardwareMap hardwareMap){
-        brush = hardwareMap.get(DcMotorEx.class, "brush");
+        brush = hardwareMap.get(DcMotorEx.class, "intake");
     }
 
     private BRUSH_MOTORS mode = BRUSH_MOTORS.ON;

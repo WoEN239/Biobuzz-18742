@@ -6,9 +6,9 @@ import static java.lang.Math.sqrt;
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
-import com.pedropathing.math.Pose;
-import com.pedropathing.math.Vector;
+
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
@@ -60,10 +60,12 @@ public class Flywheel {
     Pinpoint pinpoint = new Pinpoint();
 
     public void start(HardwareMap hardwareMap, Pinpoint pinpoint) {
-        shooterL = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooterR = hardwareMap.get(DcMotorEx.class, "shooterR");
+        shooterL = hardwareMap.get(DcMotorEx.class, "shooterMotor");
+        shooterR = hardwareMap.get(DcMotorEx.class, "shooterMotor2");
 
-        servo = hardwareMap.get(Servo.class, "angle");
+        servo = hardwareMap.get(Servo.class, "shooterServo2");
+
+        shooterR.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.pinpoint = pinpoint;
 

@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class MecanumDrive {
-    public static String frontLeftName = "frontLeft";
-    public static String frontRightName = "frontRight";
-    public static String backLeftName = "backLeft";
-    public static String backRightName = "backRight";
+    public static String frontLeftName = "lf";
+    public static String frontRightName = "rf";
+    public static String backLeftName = "lr";
+    public static String backRightName = "rr";
 
     public static double strafeMultiplier = 1.1;
 
@@ -21,8 +21,8 @@ public class MecanumDrive {
         backLeft = hardwareMap.get(DcMotorEx.class, backLeftName);
         backRight = hardwareMap.get(DcMotorEx.class, backRightName);
 
-        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+        frontLeft.setDirection(DcMotorSimple.Direction.FORWARD);
+        backLeft.setDirection(DcMotorSimple.Direction.FORWARD);
         frontRight.setDirection(DcMotorSimple.Direction.FORWARD);
         backRight.setDirection(DcMotorSimple.Direction.FORWARD);
 
@@ -44,8 +44,8 @@ public class MecanumDrive {
     }
 
     public void driveFieldCentric(double forward, double strafe, double turn, double headingRad) {
-        double cos = Math.cos(-headingRad);
-        double sin = Math.sin(-headingRad);
+        double cos = Math.cos(headingRad);
+        double sin = Math.sin(headingRad);
 
         double fieldForward = forward * cos - strafe * sin;
         double fieldStrafe = forward * sin + strafe * cos;

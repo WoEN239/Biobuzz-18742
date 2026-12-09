@@ -10,7 +10,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @Config
 
 public class Turret {
-    public static String servoName = "turret";
+    public static String servoName = "turretServo1";
 
     public static boolean reversed = false;
     public static boolean enabled = true;
@@ -37,7 +37,7 @@ public class Turret {
 
     public void start(HardwareMap hardwareMap) {
         servo = hardwareMap.get(Servo.class, servoName);
-        servo.setPosition(centerPosition);
+        //servo.setPosition(centerPosition);
         servoPose = centerPosition;
     }
 

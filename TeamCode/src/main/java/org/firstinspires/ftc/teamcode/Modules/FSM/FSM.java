@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.Modules.FSM;
 
-import com.pedropathing.math.Pose;
+
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -25,7 +25,7 @@ public class FSM {
 
     private FSM_STATE state = FSM_STATE.EAT;
 
-    private Pinpoint pinpoint = new Pinpoint();
+    public Pinpoint pinpoint = new Pinpoint();
 
     private FSM_STATE target = FSM_STATE.EAT;
     public void setState(FSM_STATE state) {
@@ -35,8 +35,7 @@ public class FSM {
     public FSM_STATE getState() {
         return state;
     }
-    Supplier<Pose> pose;
-    Supplier<Pose> vel;
+
     public void start(HardwareMap hardwareMap){
         this.hardwareMap = hardwareMap;
         brush.start(hardwareMap);
@@ -72,10 +71,13 @@ public class FSM {
 
                brush.off();
 
-                transfer.off();
+                transfer.on();
 
-                if(timer.seconds() > 0.2)
+                if(timer.seconds() > 0.2) {
                     transfer.open();
+                    if(timer.seconds() > 0.5)
+                        setState(FSM_STATE.EAT);
+                }
                 break;
         }
     }
@@ -87,12 +89,11 @@ public class FSM {
 
 
         ///тут написать угол расчет
-        turret.setPosition(0.5);
 
-        turret.update(pinpoint.getX(), pinpoint.getY(), pinpoint.getHeading());
+
         transfer.update();
         brush.update();
-        flywheel.update();
+      //  flywheel.update();
         pinpoint.update();
 
     }

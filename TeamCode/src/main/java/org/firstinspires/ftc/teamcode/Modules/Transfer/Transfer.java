@@ -2,21 +2,23 @@ package org.firstinspires.ftc.teamcode.Modules.Transfer;
 
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @Config
 public class Transfer {
 
-    public static double close = 0;
-    public static double open = 1;
+    public static double close = 0.45;
+    public static double open = 0.635;
     DcMotorEx transfer;
     Servo door;
     public void start(HardwareMap hardwareMap){
-        door = hardwareMap.get(Servo.class, "door");
+        door = hardwareMap.get(Servo.class, "shooterDoorServo");
 
         transfer = hardwareMap.get(DcMotorEx.class, "transfer");
 
+        transfer.setDirection(DcMotorSimple.Direction.REVERSE);
     }
 
     TRANSFER_MODE transferMode = TRANSFER_MODE.OFF;

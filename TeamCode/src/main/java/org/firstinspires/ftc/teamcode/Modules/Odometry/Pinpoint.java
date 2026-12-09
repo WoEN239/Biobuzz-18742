@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.Modules.Odometry;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.math.Vector;
+
 import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -11,18 +11,19 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
 @Config
 public class Pinpoint {
-    public static String deviceName = "odo";
+    public static String deviceName = "pinpoint";
 
-    public static double xOffsetMm = -84.0;
-    public static double yOffsetMm = -168.0;
+    public static double xOffsetMm = 120;
+    public static double yOffsetMm = 119;
 
     public static boolean xReversed = false;
     public static boolean yReversed = false;
 
     private GoBildaPinpointDriver odo;
 
+
     public void start(HardwareMap hardwareMap) {
-        odo = hardwareMap.get(GoBildaPinpointDriver.class, deviceName);
+        odo = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
 
         odo.setOffsets(xOffsetMm, yOffsetMm, DistanceUnit.MM);
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
