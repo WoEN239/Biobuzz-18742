@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.Modules.Odometry.Pinpoint;
 import org.firstinspires.ftc.teamcode.PIDFController;
@@ -24,7 +25,7 @@ import java.util.function.Supplier;
 
 public class Flywheel {
     public static PIDFController pidL = new PIDFController(0.01, 0, 0, 0.00039);
-    public static PIDFController pidR = new PIDFController(0.01, 0, 0, 0.00039);
+
 
     public static boolean debug = false;
 
@@ -42,9 +43,6 @@ public class Flywheel {
     public static double xGoal = -70;
     public static double yGoal = -70;
 
-    public static double xGoalFar = -70;
-    public static double yGoalFar = -68;
-
 
     private DcMotorEx shooterL;
     private DcMotorEx shooterR;
@@ -53,8 +51,6 @@ public class Flywheel {
     public static boolean usingK = false;
 
     public static double kT = 0;
-
-
 
 
     Pinpoint pinpoint = new Pinpoint();
@@ -68,7 +64,6 @@ public class Flywheel {
         shooterR.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.pinpoint = pinpoint;
-
 
 
     }
@@ -106,29 +101,15 @@ public class Flywheel {
         */
 
 
-        double distToTarget = sqrt(pinpoint.getPose2D().getX(DistanceUnit.INCH)*pinpoint.getPose2D().getX(DistanceUnit.INCH) +
-                pinpoint.getPose2D().getY(DistanceUnit.INCH)*pinpoint.getPose2D().getY(DistanceUnit.INCH));///add for future
-       // FtcDashboard.getInstance().getTelemetry().addData("goal + X", goal.x());
-       // FtcDashboard.getInstance().getTelemetry().addData("goal + Y", goal.y());
+        double distToTarget = sqrt(pinpoint.getPose2D().getX(DistanceUnit.INCH) * pinpoint.getPose2D().getX(DistanceUnit.INCH) +
+                pinpoint.getPose2D().getY(DistanceUnit.INCH) * pinpoint.getPose2D().getY(DistanceUnit.INCH));///add for future
+        // FtcDashboard.getInstance().getTelemetry().addData("goal + X", goal.x());
+        // FtcDashboard.getInstance().getTelemetry().addData("goal + Y", goal.y());
 
 
-        if (distToTarget > 120) {
-            double dX = xGoal - pinpoint.getPose2D().getX(DistanceUnit.INCH);
-            double dY = yGoal -  pinpoint.getPose2D().getY(DistanceUnit.INCH);
+        velShooter = calculatePowerToDist(distToTarget, minDistNear, maxDistNear, FlywheelConstants.nearRPM, FlywheelConstants.farRPM);
 
-            double absoluteAngleToGoal = Math.atan2(dY, dX);
-
-
-            velShooter = calculatePowerToDist(distToTarget, minDistFar, maxDistFar, FlywheelConstants.nearRPMFromSide, FlywheelConstants.farRPMFromSide);
-
-            servoPose = calculatePowerToDist(distToTarget, minDistFar, maxDistFar, FlywheelConstants.nearAngleFromSide, FlywheelConstants.farAngleFromSide);
-        } else {
-
-            velShooter = calculatePowerToDist(distToTarget, minDistNear, maxDistNear, FlywheelConstants.nearRPM, FlywheelConstants.farRPM);
-
-            servoPose = calculatePowerToDist(distToTarget, minDistNear, maxDistNear, FlywheelConstants.nearAngle, FlywheelConstants.farAngle);
-
-        }
+        servoPose = calculatePowerToDist(distToTarget, minDistNear, maxDistNear, FlywheelConstants.nearAngle, FlywheelConstants.farAngle);
 
 
         pidL.setOutputLimits(0, 1);
@@ -138,11 +119,7 @@ public class Flywheel {
         shooterL.setPower(powerL);
 
 
-        pidR.setOutputLimits(0, 1);
-        pidR.setSetpoint(velShooter);
-        double powerR = pidR.calculate(shooterR.getVelocity());
-
-        shooterR.setPower(powerR);
+        shooterR.setPower(powerL);
 
 
         servo.setPosition(servoPose);
@@ -156,6 +133,7 @@ public class Flywheel {
 
 
             packet.put("Current Velocity ", shooterL.getVelocity());
+            packet.put("Amper", shooterL.getCurrent(CurrentUnit.AMPS));
             packet.put("distance", distToTarget);
             packet.put("far", distToTarget > 120);
 

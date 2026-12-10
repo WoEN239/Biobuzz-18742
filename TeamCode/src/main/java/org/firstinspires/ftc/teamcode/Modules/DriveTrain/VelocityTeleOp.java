@@ -5,8 +5,11 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 
+import org.firstinspires.ftc.teamcode.Modules.FSM.FSM;
+import org.firstinspires.ftc.teamcode.Modules.FSM.FSM_STATE;
 import org.firstinspires.ftc.teamcode.Modules.Odometry.Pinpoint;
 
 @Config
@@ -17,6 +20,7 @@ public class VelocityTeleOp extends LinearOpMode {
     private final MecanumDrive mecanum = new MecanumDrive();
     private final VelocityDrive velocityDrive = new VelocityDrive(mecanum);
     private final Pinpoint odo = new Pinpoint();
+    private final FSM fsm = new FSM();
 
     private double headingOffset = 0;
     private double maxSeenVx = 0;
@@ -29,11 +33,17 @@ public class VelocityTeleOp extends LinearOpMode {
 
         mecanum.init(hardwareMap);
         odo.start(hardwareMap);
+        fsm.start(hardwareMap);
 
         telemetry.addLine("Ready");
+
+
+        ElapsedTime timer = new ElapsedTime();
         telemetry.update();
 
         waitForStart();
+
+        timer.reset();
 
         while (opModeIsActive()) {
             odo.update();
@@ -73,6 +83,19 @@ public class VelocityTeleOp extends LinearOpMode {
                 telemetry.addData("target omega", targetW);
             }
 
+
+
+            if(gamepad1.left_bumper){
+                fsm.setState(FSM_STATE.SHOOT);
+                timer.reset();
+            }
+
+            if(gamepad1.left_trigger > 0.1)
+                fsm.setState(FSM_STATE.EAT);
+            if(gamepad1.left_trigger < 0.1 && timer.seconds() > 1)
+                fsm.setState(FSM_STATE.DRIVE);
+
+
             maxSeenVx = Math.max(maxSeenVx, Math.abs(vx));
             maxSeenVy = Math.max(maxSeenVy, Math.abs(vy));
             maxSeenW = Math.max(maxSeenW, Math.abs(omega));
@@ -80,12 +103,16 @@ public class VelocityTeleOp extends LinearOpMode {
             telemetry.addData("openLoop", openLoop);
             telemetry.addData("vx in/s", vx);
             telemetry.addData("vy in/s", vy);
+            telemetry.addData("x", odo.getX());
+            telemetry.addData("y", odo.getY());
+
             telemetry.addData("omega rad/s", omega);
             telemetry.addData("heading deg", Math.toDegrees(heading));
             telemetry.addData("max vx", maxSeenVx);
             telemetry.addData("max vy", maxSeenVy);
             telemetry.addData("max omega", maxSeenW);
             telemetry.update();
+            fsm.update();
         }
 
         mecanum.stop();

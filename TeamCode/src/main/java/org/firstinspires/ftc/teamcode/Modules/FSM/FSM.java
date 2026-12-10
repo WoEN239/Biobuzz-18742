@@ -23,11 +23,11 @@ public class FSM {
 
     ElapsedTime timer = new ElapsedTime();
 
-    private FSM_STATE state = FSM_STATE.EAT;
+    private FSM_STATE state = FSM_STATE.DRIVE;
 
     public Pinpoint pinpoint = new Pinpoint();
 
-    private FSM_STATE target = FSM_STATE.EAT;
+    private FSM_STATE target = FSM_STATE.DRIVE;
     public void setState(FSM_STATE state) {
         this.state = state;
     }
@@ -70,11 +70,11 @@ public class FSM {
                 target = FSM_STATE.EAT;
 
                brush.off();
+                transfer.open();
 
-                transfer.on();
 
                 if(timer.seconds() > 0.2) {
-                    transfer.open();
+                    transfer.on();
                     if(timer.seconds() > 0.5)
                         setState(FSM_STATE.EAT);
                 }
@@ -93,7 +93,7 @@ public class FSM {
 
         transfer.update();
         brush.update();
-      //  flywheel.update();
+          flywheel.update();
         pinpoint.update();
 
     }
