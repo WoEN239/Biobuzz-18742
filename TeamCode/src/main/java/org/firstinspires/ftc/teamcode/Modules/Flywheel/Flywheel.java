@@ -24,8 +24,14 @@ import java.util.function.Supplier;
 @Config
 
 public class Flywheel {
-    public static PIDFController pidL = new PIDFController(0.01, 0, 0, 0.00039);
 
+    public static double kP = 0.03;
+    public static double kI = 0.0;
+    public static double kD = 0.0;
+    public static double kF = 0.00095;
+
+
+    public static PIDFController pidL = new PIDFController(kP, kI, kD, kF);
 
     public static boolean debug = false;
 
@@ -56,12 +62,12 @@ public class Flywheel {
     Pinpoint pinpoint = new Pinpoint();
 
     public void start(HardwareMap hardwareMap, Pinpoint pinpoint) {
-        shooterL = hardwareMap.get(DcMotorEx.class, "shooterMotor");
-        shooterR = hardwareMap.get(DcMotorEx.class, "shooterMotor2");
+        shooterL = hardwareMap.get(DcMotorEx.class, "shooterMotor2");
+        shooterR = hardwareMap.get(DcMotorEx.class, "shooterMotor");
 
         servo = hardwareMap.get(Servo.class, "shooterServo2");
 
-        shooterR.setDirection(DcMotorSimple.Direction.REVERSE);
+        shooterL.setDirection(DcMotorSimple.Direction.REVERSE);
 
         this.pinpoint = pinpoint;
 
@@ -91,7 +97,7 @@ public class Flywheel {
 
 
 
-
+        pidL = new PIDFController(kP, kI, kD, kF);
        /* if (usingK) {
             goal = new Pose(Flywheel.xGoal + kT * robotVel.toVector2D().x(), Flywheel.yGoal + kT * robotVel.toVector2D().y(), 0);
         } else {

@@ -75,7 +75,7 @@ public class FSM {
 
                 if(timer.seconds() > 0.2) {
                     transfer.on();
-                    if(timer.seconds() > 0.5)
+                    if(timer.seconds() > 1.5)
                         setState(FSM_STATE.EAT);
                 }
                 break;

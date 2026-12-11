@@ -5,10 +5,10 @@ import com.acmerobotics.dashboard.config.Config;
 
 @Config
 public class FlywheelConstants {
-    public static double farAngle = 0.1;
-    public static double farRPM = 0;
-    public static double nearAngle = 0.6;
-    public static double nearRPM = 0;
+    public static double farAngle = 0.51;
+    public static double farRPM = 800;
+    public static double nearAngle = 0.51;
+    public static double nearRPM = 760;
 
 
     public static double farAngleFromSide = 0;
