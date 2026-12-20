@@ -39,57 +39,12 @@ public class FullHardwareConfig extends ElectronicsConfig {
     public FullHardwareConfig(){}
 
     public static PIDFController shooterController = new PIDFController(
-         new PIDFCoefficients(0.0005,0,0.000,0.00021)
+         new PIDFCoefficients(0.0013,0,0.000,0.00022)
     );
 
-    public static PIDFController shooterController2 = new PIDFController(
-            new PIDFCoefficients(0.0009,0,0.000,0.00021)
-    );
 
     @Override
     protected void addElectronics(HardwareMap hardwareMap) {
-
-
-        GoBildaPinpointDriver pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
-        /*
-         *  Set the odometry pod positions relative to the point that you want the position to be measured from.
-         *
-         *  The X pod offset refers to how far sideways from the tracking point the X (forward) odometry pod is.
-         *  Left of the center is a positive number, right of center is a negative number.
-         *
-         *  The Y pod offset refers to how far forwards from the tracking point the Y (strafe) odometry pod is.
-         *  Forward of center is a positive number, backwards is a negative number.
-         */
-        pinpoint.setOffsets(-84.0, -168.0, DistanceUnit.MM); //these are tuned for 3110-0002-0001 Product Insight #1
-
-        /*
-         * Set the kind of pods used by your robot. If you're using goBILDA odometry pods, select either
-         * the goBILDA_SWINGARM_POD, or the goBILDA_4_BAR_POD.
-         * If you're using another kind of odometry pod, uncomment setEncoderResolution and input the
-         * number of ticks per unit of your odometry pod.  For example:
-         *     pinpoint.setEncoderResolution(13.26291192, DistanceUnit.MM);
-         */
-        pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-
-        /*
-         * Set the direction that each of the two odometry pods count. The X (forward) pod should
-         * increase when you move the robot forward. And the Y (strafe) pod should increase when
-         * you move the robot to the left.
-         */
-        pinpoint.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD);
-
-        /*
-         * Before running the robot, recalibrate the IMU. This needs to happen when the robot is stationary
-         * The IMU will automatically calibrate when first powered on, but recalibrating before running
-         * the robot is a good idea to ensure that the calibration is "good".
-         * resetPosAndIMU will reset the position to 0,0,0 and also recalibrate the IMU.
-         * This is recommended before you run your autonomous, as a bad initial calibration can cause
-         * an incorrect starting value for x, y, and heading.
-         */
-        pinpoint.resetPosAndIMU();
-        pinpoint.setPosition(new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 90));
-        BlazeCore.addCustom("pinpoint",pinpoint);
 
         Follower follower = org.firstinspires.ftc.teamcode.pedroPathing.Constants.create(hardwareMap);
         BlazeCore.addCustom("follower",follower);
@@ -109,7 +64,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
 
         SmartMotor shooterMotor = new SmartMotor.builder(hardwareMap,Constants.shooterMotor)
                 .controller(shooterController)
-                .direction(DcMotorSimple.Direction.FORWARD)
+                .direction(DcMotorSimple.Direction.REVERSE)
                 .ticksToDegrees(12.85714285714286)
                 .targetMode(Actuator.TargetMode.VELOCITY)
                 .zeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT)
@@ -118,8 +73,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
 
         SmartMotor shooterMotor2 = new SmartMotor.builder(hardwareMap,Constants.shooterMotor2)
                 .copy(shooterMotor)
-                .controller(shooterController2)
-                .direction(DcMotorSimple.Direction.REVERSE)
+                .direction(DcMotorSimple.Direction.FORWARD)
                 .build();
         //1 - 90
         //0.65- 55
@@ -133,10 +87,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
                 .setGroupLeader(shooterMotor.getID())
                 .setGroupPositionMode(ActuatorGroup.PositionMode.LEADER)
                 .endGroup()
-                .startGroup("shooterServos")
-                .addServo(Constants.shooterServo, Servo.Direction.FORWARD,55,0.61,90,0.95)
-                .addServo(Constants.shooterServo + "2", Servo.Direction.REVERSE,55,0.61,90,0.95)
-                .endGroup()
+                .addServo(Constants.shooterServo , Servo.Direction.FORWARD,55,0,85,0.5)
                 .addActuator(new SmartServo.builder(hardwareMap,Constants.shooterDoorServo)
                         .setPwmRange(500,2500)
                         .setScale(0,0,1,1).build())
@@ -150,7 +101,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
 
         SmartServo baseTurretServo = new SmartServo.builder(hardwareMap,Constants.turretServo1)
                 .setPwmRange(500,2500)
-                .setScale(0,0,1,maxTurretRangeScale)
+                .setScale(0.05,0,0.94,maxTurretRangeScale)
                 .build();
 
 

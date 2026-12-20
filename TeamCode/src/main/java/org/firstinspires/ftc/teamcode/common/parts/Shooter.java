@@ -31,12 +31,12 @@ public class Shooter extends BlazingModule {
 
 
     @AutowireActuator
-    ActuatorGroup shooterServos;
+    SmartServo shooterServo;
 
     @AutowireActuator
     SmartServo shooterDoorServo;
-    public static double closePosition = 0.18;
-    public static double openPosition = 0.37;
+    public static double closePosition = 0.73;
+    public static double openPosition = 0.95;
 
     Supplier<Double> rpmSupplier = null;
 
@@ -46,7 +46,7 @@ public class Shooter extends BlazingModule {
     public void setRPM(double rpm){
         if(rpm != 0){
             shooterMotor.setTarget(rpm);
-            shooterMotor2.setTarget(rpm);
+            shooterMotor2.setPower(shooterMotor.getPower());
         }
         else{
             shooterMotor2.setPower(0);
@@ -73,7 +73,7 @@ public class Shooter extends BlazingModule {
     }
 
     public void setShooterPosition(double position){
-        shooterServos.setTarget(position);
+        shooterServo.setTarget(position);
     }
 
     @Command

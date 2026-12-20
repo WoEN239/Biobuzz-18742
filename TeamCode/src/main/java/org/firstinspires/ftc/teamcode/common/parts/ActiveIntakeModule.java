@@ -16,6 +16,7 @@ import org.firstinspires.ftc.teamcode.common.config.Constants;
 @BlazeModule
 @InitWithTelemetry
 public class ActiveIntakeModule extends BlazingModule {
+    boolean isUp = false;
 
 
     private double intakePower = 1;
@@ -27,11 +28,11 @@ public class ActiveIntakeModule extends BlazingModule {
     SmartServo mineplowServo;
 
     public void mineplowUp(){
-        mineplowServo.setTarget(0.93);
+        mineplowServo.setTarget(0.95);
     }
 
     public void mineplowDown(){
-        mineplowServo.setTarget(0.32);
+        mineplowServo.setTarget(0.31);
     }
 
     public void suck(){
@@ -44,6 +45,17 @@ public class ActiveIntakeModule extends BlazingModule {
 
     public void stop(){
         intake.setPower(0);
+    }
+
+    public void toggleMineplow(){
+        if(isUp){
+            mineplowDown();
+            isUp=false;
+        }
+        else{
+            mineplowUp();
+            isUp=true;
+        }
     }
 
     @Override

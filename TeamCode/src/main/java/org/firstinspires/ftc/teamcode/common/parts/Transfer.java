@@ -25,7 +25,7 @@ public class Transfer extends BlazingModule {
 
     double power = 1;
 
-    public static double suckPower = 0.7;
+    public static double suckPower = 1;
     public void suck(){
         powerTrain.setPower(suckPower);
     }

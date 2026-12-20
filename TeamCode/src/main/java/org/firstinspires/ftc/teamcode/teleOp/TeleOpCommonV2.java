@@ -23,25 +23,35 @@ import org.firstinspires.ftc.teamcode.common.parts.Turret;
 
 @Config
 public class TeleOpCommonV2 extends BlazeCommon {
-    public static double position = 180;
-    public static double shooterPosition = 55;
-    public static double shooterTarget = 1780;
-    public static Pose tagretPose = new Pose(0,0);
-    public static Pose resetPose = new Pose(8,8);
+    boolean startShooting = false;
+    boolean await = false;
+    boolean autoaim = false;
+    boolean awaitDoor = false;
+    boolean turnRight = false;
+
+
+    double telemetryHeading = 0;
+
+    public static double awaitDoorTime = 300;
+    public static double awaitShootTime = 1600;
+    public static double speedMultiplier = 1;
+    public double startShootTime;
+    public static double position = 0;
+    public static double shooterPosition = 65;
+    public static double shooterTarget = 3700;
+    public static Pose resetPose = new Pose(70,70,Math.toDegrees(0));
+    public static Pose target = new Pose(84,70,Math.toDegrees(0));
     double azimuth = 0;
     double yaw = 0;
     double turning = 0;
     boolean shouldFollowTarget = false;
 
     public static PIDFController targetController = new PIDFController(
-            new PIDFCoefficients(0,0,0,0)
+            new PIDFCoefficients(1.9,0,2,0)
     );
     boolean isCkining = false;
     @AutowireCustom(name = "follower")
     Follower follower;
-
-
-
 
     @AutowireModule
     ActiveIntakeModule intake;
@@ -60,6 +70,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
     @AutowireModule
     Turret turret;
 
+    double turnPower;
     Long loopTime = 0L;
 
 
@@ -74,56 +85,109 @@ public class TeleOpCommonV2 extends BlazeCommon {
         shooter.closeDoor();
     }
 
+    public double getYaw() {
+        return Math.toDegrees(follower.pose().heading());
+    }
+
     @Override
     public void update() {
-
-
         long startTime = System.currentTimeMillis();
         super.update();
-        driveTrain.moveRobot(gamepad1.left_stick_y,-gamepad1.left_stick_x,gamepad1.left_trigger - gamepad1.right_trigger );
 
-        if(gamepad1.right_bumper){
+
+        if(gamepad1.left_bumper){
+            speedMultiplier =0.35;
+        }
+        else{
+            speedMultiplier=1;
+        }
+
+        telemetryHeading = follower.pose().heading();
+        turret.setYaw(Math.toDegrees(telemetryHeading));
+
+            driveTrain.fieldCentric(gamepad1.left_stick_y * speedMultiplier,
+                    -gamepad1.left_stick_x * speedMultiplier,
+                    -gamepad1.right_stick_x * speedMultiplier,-telemetryHeading);
+
+
+
+
+        if(gamepad1.right_trigger > 0.1){
             intake.suck();
             transfer.suck();
-            if(gamepad1.triangle){
-                intake.mineplowDown();
-            }
-            else{
-                intake.mineplowUp();
-            }
-        } else if (gamepad1.left_bumper) {
-            intake.mineplowUp();
-
-
-            intake.outtake();
-
-        } else {
-            if(gamepad1.cross){
-                transfer.unload();
-            }
-            else{
-                transfer.stop();
-            }
-            intake.stop();
+        }
+        else if(!await){
             transfer.stop();
+            intake.stop();
+        }
+        else {
+            intake.stop();
+        }
+
+        if(gamepad1.left_trigger > 0.1 && gamepad1.right_trigger < 0.1){
+            intake.outtake();
+        }
+
+        if(gamepad1.rightBumperWasPressed() && !await && !awaitDoor ){
+            startShooting = true;
+        }
+
+        if(gamepad1.touchpadWasPressed()){
+            autoaim = !autoaim;
+        }
+
+        if(startShooting){
+            shooter.toggle();
+            startShootTime = System.currentTimeMillis();
+            awaitDoor = true;
+            startShooting=false;
+        }
+
+        if(gamepad1.triangle){
+            intake.mineplowDown();
+        }
+        else{
             intake.mineplowUp();
         }
+
+
+        if(awaitDoor && (System.currentTimeMillis() - startShootTime) > awaitDoorTime){
+            transfer.suck();
+            awaitDoor = false;
+            await = true;
+        }
+
+        if(await && (System.currentTimeMillis() - startShootTime) > awaitShootTime){
+            transfer.stop();
+            shooter.toggle();
+            await=false;
+        }
+
+
+
+
+        if(gamepad1.optionsWasPressed()){
+            follower.setPose(resetPose);
+        }
+
+
+
+
+        if(gamepad1.dpadUpWasPressed()){
+            shooterTarget+=25;
+        }
+
+
+        if(gamepad1.dpadDownWasPressed()){
+            shooterTarget-=25;
+        }
+
+
 
         shooter.setShooterPosition(shooterPosition);
         shooter.setRPM(shooterTarget);
-        turret.setPosition(position);
-        if(gamepad1.squareWasPressed()){
-            isCkining = !isCkining;
-            shooter.toggle();
-        }
-
-
-        if(gamepad1.circleWasPressed()){
-            driveTrain.reset();
-        }
-        if(gamepad1.dpadUpWasPressed()){
-            follower.setPose(resetPose);
-        }
+        turret.setPositionAbsolute(PointCalculator.CalculateAzimuthAndDist(follower.pose(),target).getAzimuth());
+        follower.update();
 
 
         loopTime = System.currentTimeMillis() - startTime;
@@ -139,8 +203,11 @@ public class TeleOpCommonV2 extends BlazeCommon {
         telemetry.addData("Position" , follower.pose());
         telemetry.addData("IS KICKING ",isCkining);
         telemetry.addData("azimuth",azimuth);
-        telemetry.addData("yaw",driveTrain.getPP().getHeading(AngleUnit.RADIANS));
-        telemetry.addData("Power to rotate",turning);
+        telemetry.addData("time",(System.currentTimeMillis() - startShootTime));
+        telemetry.addData("await",await);
+        telemetry.addData("autoaim",autoaim);
+        telemetry.addData("target heading",PointCalculator.CalculateAzimuthAndDist(follower.pose(),target).getAzimuth());
+        telemetry.addData("Power to rotate",turnPower);
         super.addTelemetry();
     }
 

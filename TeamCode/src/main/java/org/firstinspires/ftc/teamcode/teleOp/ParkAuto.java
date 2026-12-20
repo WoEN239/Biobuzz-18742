@@ -41,7 +41,7 @@ public class ParkAuto extends LinearOpMode {
         waitForStart();
         long startTime = System.currentTimeMillis();
         while (opModeIsActive() && (System.currentTimeMillis() - startTime) < forwardTime){
-            moveRobot(0.6,0,0);
+            moveRobot(0,0.6,0);
         }
 
         while (opModeIsActive() && (System.currentTimeMillis() - startTime) < shooterStartTime){
