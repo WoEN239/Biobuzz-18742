@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.PowerTrainSubsystem.
 import org.firstinspires.ftc.teamcode.common.config.Constants;
 
 @BlazeModule
-@InitWithTelemetry
+@InitWithoutTelemetry
 @Config
 public class Transfer extends BlazingModule {
 
@@ -23,7 +23,6 @@ public class Transfer extends BlazingModule {
     @AutowireActuator
     SmartMotor transfer;
 
-    double power = 1;
 
     public static double suckPower = 1;
     public void suck(){
@@ -35,7 +34,7 @@ public class Transfer extends BlazingModule {
     }
 
     public void unload(){
-        powerTrain.setPower(-power);
+        powerTrain.setPower(-1);
     }
 
     @Override

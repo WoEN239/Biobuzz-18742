@@ -38,8 +38,6 @@ public class Shooter extends BlazingModule {
     public static double closePosition = 0.73;
     public static double openPosition = 0.95;
 
-    Supplier<Double> rpmSupplier = null;
-
     boolean isOn = false;
 
     @Command
@@ -55,9 +53,6 @@ public class Shooter extends BlazingModule {
 
     }
 
-    public void setRpmSupplier(Supplier<Double> rpmSupplier) {
-        this.rpmSupplier = rpmSupplier;
-    }
     @Command
     public void toggle(){
 
@@ -93,19 +88,14 @@ public class Shooter extends BlazingModule {
         shooterMotor2.update();
     }
 
-    public void setController(Controller controller){
-        //2C 0E
-    }
 
     @Override
     public void addTelemetry() {
         super.addTelemetry();
         telemetry.addData("Power",shooterMotor.getPower());
         telemetry.addData("Power2",shooterMotor2.getPower());
-        telemetry.addData("Amps",shooterMotor.getDcMotor().getCurrent(CurrentUnit.AMPS));
         telemetry.addData("Speed",shooterMotor.getTarget());
         telemetry.addData("Speed2",shooterMotor2.getTarget());
-        telemetry.addData("Controller",shooterMotor.getController());
-        telemetry.addData("Door target",shooterDoorServo.getTarget());
+        telemetry.addData("Amps",shooterMotor.getDcMotor().getCurrent(CurrentUnit.AMPS) + shooterMotor2.getCurrent(CurrentUnit.AMPS));
     }
 }

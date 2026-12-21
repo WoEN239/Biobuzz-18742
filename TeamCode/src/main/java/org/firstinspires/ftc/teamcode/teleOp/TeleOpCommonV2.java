@@ -4,17 +4,14 @@ package org.firstinspires.ftc.teamcode.teleOp;
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
-import com.qualcomm.robotcore.hardware.IMU;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.blaze.Alliance;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireCustom;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireModule;
 import org.firstinspires.ftc.teamcode.blaze.BlazeCommon;
-import org.firstinspires.ftc.teamcode.blaze.Controllers.PIDFController;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.AzimuthDistance;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.PointCalculator;
+import org.firstinspires.ftc.teamcode.common.OnlyCode.ShooterCalculator;
 import org.firstinspires.ftc.teamcode.common.parts.ActiveIntakeModule;
 import org.firstinspires.ftc.teamcode.common.parts.DriveTrain;
 import org.firstinspires.ftc.teamcode.common.parts.Shooter;
@@ -23,33 +20,39 @@ import org.firstinspires.ftc.teamcode.common.parts.Turret;
 
 @Config
 public class TeleOpCommonV2 extends BlazeCommon {
-    boolean startShooting = false;
-    boolean await = false;
-    boolean autoaim = false;
-    boolean awaitDoor = false;
-    boolean turnRight = false;
+    private boolean startShooting = false;
+    private boolean await = false;
 
+    private boolean awaitDoor = false;
+    private  Pose activePose;
 
-    double telemetryHeading = 0;
-
+    private Pose activeTarget;
     public static double awaitDoorTime = 300;
     public static double awaitShootTime = 1600;
-    public static double speedMultiplier = 1;
+    private static double speedMultiplier = 1;
     public double startShootTime;
-    public static double position = 0;
+    public static double rotateDrivetrain = -90;
     public static double shooterPosition = 65;
     public static double shooterTarget = 3700;
-    public static Pose resetPose = new Pose(70,70,Math.toDegrees(0));
-    public static Pose target = new Pose(84,70,Math.toDegrees(0));
-    double azimuth = 0;
-    double yaw = 0;
-    double turning = 0;
-    boolean shouldFollowTarget = false;
+    public static Pose resetPose = new Pose(0,0,Math.toDegrees(0));
 
-    public static PIDFController targetController = new PIDFController(
-            new PIDFCoefficients(1.9,0,2,0)
-    );
-    boolean isCkining = false;
+    ShooterCalculator shooterCalculator = new ShooterCalculator();
+
+    private Pose targetUp;
+    private Pose targetDown;
+
+    public static double xTarget = 330;
+    public static double yTarget = 330;
+    public static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
+
+    public static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
+
+
+    public static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
+
+    public static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
+    double azimuth = 0;
+
     @AutowireCustom(name = "follower")
     Follower follower;
 
@@ -81,19 +84,40 @@ public class TeleOpCommonV2 extends BlazeCommon {
     @Override
 
     public void init() {
-        follower.setPose(new Pose(0,0,0));
+        follower.setPose(resetPose);
         shooter.closeDoor();
     }
 
-    public double getYaw() {
-        return Math.toDegrees(follower.pose().heading());
+
+    @Override
+    public void onRedAlliance() {
+        targetUp = targetUpRed;
+        targetDown = targetDownRed;
+    }
+
+    @Override
+    public void onBlueAlliance() {
+        targetUp = targetUpBlue;
+        targetDown = targetDownBlue;
     }
 
     @Override
     public void update() {
         long startTime = System.currentTimeMillis();
-        super.update();
+        activePose = follower.pose();
+        double heading = activePose.heading();
 
+        if(activePose.y() > 0){
+            activeTarget = targetUp;
+        }
+        else{
+            activeTarget = targetDown;
+        }
+
+        double drivetrainYaw = normalizeRads( heading + Math.toRadians(rotateDrivetrain));
+        driveTrain.fieldCentric(gamepad1.left_stick_y * speedMultiplier,
+                    -gamepad1.left_stick_x * speedMultiplier,
+                    -gamepad1.right_stick_x * speedMultiplier,-drivetrainYaw);
 
         if(gamepad1.left_bumper){
             speedMultiplier =0.35;
@@ -101,16 +125,6 @@ public class TeleOpCommonV2 extends BlazeCommon {
         else{
             speedMultiplier=1;
         }
-
-        telemetryHeading = follower.pose().heading();
-        turret.setYaw(Math.toDegrees(telemetryHeading));
-
-            driveTrain.fieldCentric(gamepad1.left_stick_y * speedMultiplier,
-                    -gamepad1.left_stick_x * speedMultiplier,
-                    -gamepad1.right_stick_x * speedMultiplier,-telemetryHeading);
-
-
-
 
         if(gamepad1.right_trigger > 0.1){
             intake.suck();
@@ -124,6 +138,13 @@ public class TeleOpCommonV2 extends BlazeCommon {
             intake.stop();
         }
 
+        if(gamepad1.triangle){
+            intake.mineplowDown();
+        }
+        else{
+            intake.mineplowUp();
+        }
+
         if(gamepad1.left_trigger > 0.1 && gamepad1.right_trigger < 0.1){
             intake.outtake();
         }
@@ -132,24 +153,39 @@ public class TeleOpCommonV2 extends BlazeCommon {
             startShooting = true;
         }
 
-        if(gamepad1.touchpadWasPressed()){
-            autoaim = !autoaim;
+        if(gamepad1.optionsWasPressed()){
+            follower.setPose(resetPose);
         }
 
+
+        AzimuthDistance azimuthDistance = PointCalculator.CalculateAzimuthAndDist(follower.pose(),activeTarget);
+        azimuth = azimuthDistance.getAzimuth();
+        turret.setYaw(Math.toDegrees(heading));
+        turret.setPositionAbsolute(azimuth);
+
+
+        shootingLoop();
+
+        shooterTarget = shooterCalculator.calculateShooterParams(azimuthDistance.getDistance()).getSpeed();
+        shooter.setShooterPosition(shooterPosition);
+        shooter.setRPM(shooterTarget);
+
+
+
+
+        follower.update();
+        loopTime = System.currentTimeMillis() - startTime;
+        super.update();
+    }
+
+
+    private void shootingLoop(){
         if(startShooting){
             shooter.toggle();
             startShootTime = System.currentTimeMillis();
             awaitDoor = true;
             startShooting=false;
         }
-
-        if(gamepad1.triangle){
-            intake.mineplowDown();
-        }
-        else{
-            intake.mineplowUp();
-        }
-
 
         if(awaitDoor && (System.currentTimeMillis() - startShootTime) > awaitDoorTime){
             transfer.suck();
@@ -163,56 +199,33 @@ public class TeleOpCommonV2 extends BlazeCommon {
             await=false;
         }
 
-
-
-
-        if(gamepad1.optionsWasPressed()){
-            follower.setPose(resetPose);
-        }
-
-
-
-
         if(gamepad1.dpadUpWasPressed()){
             shooterTarget+=25;
         }
 
-
         if(gamepad1.dpadDownWasPressed()){
             shooterTarget-=25;
         }
-
-
-
-        shooter.setShooterPosition(shooterPosition);
-        shooter.setRPM(shooterTarget);
-        turret.setPositionAbsolute(PointCalculator.CalculateAzimuthAndDist(follower.pose(),target).getAzimuth());
-        follower.update();
-
-
-        loopTime = System.currentTimeMillis() - startTime;
-    }
-
-    public double getSpeed(){
-        return shooterTarget;
     }
 
     @Override
     public void addTelemetry() {
         telemetry.addData("Loop time",loopTime);
         telemetry.addData("Position" , follower.pose());
-        telemetry.addData("IS KICKING ",isCkining);
-        telemetry.addData("azimuth",azimuth);
-        telemetry.addData("time",(System.currentTimeMillis() - startShootTime));
-        telemetry.addData("await",await);
-        telemetry.addData("autoaim",autoaim);
-        telemetry.addData("target heading",PointCalculator.CalculateAzimuthAndDist(follower.pose(),target).getAzimuth());
-        telemetry.addData("Power to rotate",turnPower);
+        telemetry.addData("azimuth to target",azimuth);
         super.addTelemetry();
     }
 
 
-    public double calculatePosition(){
-        return 0;
+    public double normalizeRads(double rads){
+        if(rads > Math.toRadians(360)){
+            rads = rads - Math.toRadians(360);
+        }
+
+        if(rads < 0){
+            rads = rads + Math.toRadians(360);
+        }
+        return  rads;
     }
+
 }

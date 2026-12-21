@@ -18,10 +18,11 @@ import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireCustom;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.BlazeModule;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.Command;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.InitWithTelemetry;
+import org.firstinspires.ftc.teamcode.blaze.Anotations.InitWithoutTelemetry;
 import org.firstinspires.ftc.teamcode.blaze.Controllers.PIDFController;
 import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.BlazingModule;
 
-@InitWithTelemetry
+@InitWithoutTelemetry
 @BlazeModule
 @Config
 public class DriveTrain extends BlazingModule {

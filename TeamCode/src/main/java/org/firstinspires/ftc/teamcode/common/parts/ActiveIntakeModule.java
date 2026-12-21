@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.BlazingModule;
 import org.firstinspires.ftc.teamcode.common.config.Constants;
 
 @BlazeModule
-@InitWithTelemetry
+@InitWithoutTelemetry
 public class ActiveIntakeModule extends BlazingModule {
     boolean isUp = false;
 

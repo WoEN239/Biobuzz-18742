@@ -1,10 +1,9 @@
-package org.firstinspires.ftc.teamcode.teleOp;
+package org.firstinspires.ftc.teamcode.auto;
 
 import org.firstinspires.ftc.teamcode.blaze.Alliance;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireModule;
 import org.firstinspires.ftc.teamcode.blaze.BlazeCommon;
 import org.firstinspires.ftc.teamcode.common.parts.ActiveIntakeModule;
-import org.firstinspires.ftc.teamcode.common.parts.DriveTrain;
 import org.firstinspires.ftc.teamcode.common.parts.Shooter;
 import org.firstinspires.ftc.teamcode.common.parts.Transfer;
 

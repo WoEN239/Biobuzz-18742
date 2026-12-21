@@ -7,8 +7,8 @@ public class ShooterCalculator {
     public static double slipFactor = 0.15;
     private final double g = 9.81;
 
-    public static double thetaMin = 67;
-    public static  double thetaMax = 67;
+    public static double thetaMin = 78;
+    public static  double thetaMax = 78;
     public static double dTheta =0.01;
     public static double maxMotorRPM = 5400;
     public static double GoalHeight = 1.6;
