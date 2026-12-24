@@ -48,14 +48,14 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
     public static double xTarget = 13;
     public static double yTarget = 13;
-    public static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
+    private static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
 
-    public static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
+    private static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
 
 
-    public static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
+    private static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
 
-    public static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
+    private static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
     AzimuthDistance azimuthDistance = new AzimuthDistance();
 
     @AutowireCustom(name = "follower")

@@ -7,7 +7,7 @@ public class BlazeAutoOpMode extends org.firstinspires.ftc.teamcode.blaze.BlazeA
     @Override
     public void setCore() {
         core = new TeleOpCommonV2(Alliance.BLUE);
-        onNextStep("step");
+        setTopicForStep("step");
     }
 
 
