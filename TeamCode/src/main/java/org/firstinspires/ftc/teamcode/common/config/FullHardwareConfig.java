@@ -39,7 +39,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
     public FullHardwareConfig(){}
 
     public static PIDFController shooterController = new PIDFController(
-         new PIDFCoefficients(0.0013,0,0.000,0.00022)
+         new PIDFCoefficients(0.0013,0,0.000,0.00024)
     );
 
 
@@ -87,7 +87,7 @@ public class FullHardwareConfig extends ElectronicsConfig {
                 .setGroupLeader(shooterMotor.getID())
                 .setGroupPositionMode(ActuatorGroup.PositionMode.LEADER)
                 .endGroup()
-                .addServo(Constants.shooterServo , Servo.Direction.FORWARD,55,0,85,0.5)
+                .addServo(Constants.shooterServo , Servo.Direction.FORWARD,55,0.55,85,0.9)
                 .addActuator(new SmartServo.builder(hardwareMap,Constants.shooterDoorServo)
                         .setPwmRange(500,2500)
                         .setScale(0,0,1,1).build())

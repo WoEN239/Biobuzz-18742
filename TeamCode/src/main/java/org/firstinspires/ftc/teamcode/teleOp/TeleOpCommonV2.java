@@ -1,6 +1,9 @@
 package org.firstinspires.ftc.teamcode.teleOp;
 
 
+import static org.firstinspires.ftc.teamcode.common.OnlyCode.Poses.toInch;
+import static org.firstinspires.ftc.teamcode.common.OnlyCode.Poses.toMM;
+
 import com.acmerobotics.dashboard.config.Config;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
@@ -12,6 +15,8 @@ import org.firstinspires.ftc.teamcode.blaze.BlazeCommon;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.AzimuthDistance;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.PointCalculator;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.ShooterCalculator;
+import org.firstinspires.ftc.teamcode.common.OnlyCode.ShooterSolution;
+import org.firstinspires.ftc.teamcode.common.OnlyCode.SwitchShooterCalculator;
 import org.firstinspires.ftc.teamcode.common.parts.ActiveIntakeModule;
 import org.firstinspires.ftc.teamcode.common.parts.DriveTrain;
 import org.firstinspires.ftc.teamcode.common.parts.Shooter;
@@ -41,8 +46,8 @@ public class TeleOpCommonV2 extends BlazeCommon {
     private Pose targetUp;
     private Pose targetDown;
 
-    public static double xTarget = 330;
-    public static double yTarget = 330;
+    public static double xTarget = 13;
+    public static double yTarget = 13;
     public static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
 
     public static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
@@ -51,7 +56,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
     public static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
 
     public static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
-    double azimuth = 0;
+    AzimuthDistance azimuthDistance = new AzimuthDistance();
 
     @AutowireCustom(name = "follower")
     Follower follower;
@@ -85,6 +90,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
     public void init() {
         follower.setPose(resetPose);
+        intake.mineplowUp();
         shooter.closeDoor();
     }
 
@@ -93,12 +99,14 @@ public class TeleOpCommonV2 extends BlazeCommon {
     public void onRedAlliance() {
         targetUp = targetUpRed;
         targetDown = targetDownRed;
+        rotateDrivetrain = 90;
     }
 
     @Override
     public void onBlueAlliance() {
         targetUp = targetUpBlue;
         targetDown = targetDownBlue;
+        rotateDrivetrain = -90;
     }
 
     @Override
@@ -107,7 +115,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
         activePose = follower.pose();
         double heading = activePose.heading();
 
-        if(activePose.y() > 0){
+        if(activePose.y() < 0){
             activeTarget = targetUp;
         }
         else{
@@ -147,6 +155,7 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
         if(gamepad1.left_trigger > 0.1 && gamepad1.right_trigger < 0.1){
             intake.outtake();
+            transfer.unload();
         }
 
         if(gamepad1.rightBumperWasPressed() && !await && !awaitDoor ){
@@ -158,17 +167,15 @@ public class TeleOpCommonV2 extends BlazeCommon {
         }
 
 
-        AzimuthDistance azimuthDistance = PointCalculator.CalculateAzimuthAndDist(follower.pose(),activeTarget);
-        azimuth = azimuthDistance.getAzimuth();
+        azimuthDistance = PointCalculator.CalculateAzimuthAndDist(activePose,activeTarget);
         turret.setYaw(Math.toDegrees(heading));
-        turret.setPositionAbsolute(azimuth);
+        turret.setPositionAbsolute(azimuthDistance.getAzimuth());
 
 
         shootingLoop();
-
-        shooterTarget = shooterCalculator.calculateShooterParams(azimuthDistance.getDistance()).getSpeed();
-        shooter.setShooterPosition(shooterPosition);
-        shooter.setRPM(shooterTarget);
+        ShooterSolution shooterSolution = SwitchShooterCalculator.getSolution(azimuthDistance.getDistance());
+        shooterTarget = shooterSolution.getSpeed();
+        shooter.apply(shooterSolution);
 
 
 
@@ -211,8 +218,10 @@ public class TeleOpCommonV2 extends BlazeCommon {
     @Override
     public void addTelemetry() {
         telemetry.addData("Loop time",loopTime);
-        telemetry.addData("Position" , follower.pose());
-        telemetry.addData("azimuth to target",azimuth);
+        telemetry.addData("Position" , activePose);
+        telemetry.addData("azimuth to target",azimuthDistance.getAzimuth());
+        telemetry.addData("distance",azimuthDistance.getDistance());
+        telemetry.addData("target shooter speed",shooterTarget);
         super.addTelemetry();
     }
 

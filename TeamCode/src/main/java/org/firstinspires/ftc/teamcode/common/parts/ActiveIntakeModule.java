@@ -28,11 +28,11 @@ public class ActiveIntakeModule extends BlazingModule {
     SmartServo mineplowServo;
 
     public void mineplowUp(){
-        mineplowServo.setTarget(0.95);
+        mineplowServo.setTarget(0.85);
     }
 
     public void mineplowDown(){
-        mineplowServo.setTarget(0.31);
+        mineplowServo.setTarget(0.35);
     }
 
     public void suck(){

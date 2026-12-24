@@ -3,12 +3,12 @@ package org.firstinspires.ftc.teamcode.common.OnlyCode;
 import com.acmerobotics.dashboard.config.Config;
 @Config
 public class ShooterCalculator {
-    public static double wheelDiameter = 0.075;//0.1016 actual
-    public static double slipFactor = 0.15;
+    public static double wheelDiameter = 0.046;
+    public static double slipFactor = 0.54;
     private final double g = 9.81;
 
-    public static double thetaMin = 78;
-    public static  double thetaMax = 78;
+    public static double thetaMin = 65;
+    public static  double thetaMax = 70;
     public static double dTheta =0.01;
     public static double maxMotorRPM = 5400;
     public static double GoalHeight = 1.6;

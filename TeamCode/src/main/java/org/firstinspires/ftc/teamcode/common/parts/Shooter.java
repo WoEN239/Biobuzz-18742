@@ -14,6 +14,7 @@ import org.firstinspires.ftc.teamcode.blaze.Anotations.InitWithTelemetry;
 import org.firstinspires.ftc.teamcode.blaze.Controllers.Controller;
 import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.BlazingModule;
 import org.firstinspires.ftc.teamcode.blaze.ModuleSubsystem.PowerTrainSubsystem.ActuatorGroup;
+import org.firstinspires.ftc.teamcode.common.OnlyCode.ShooterSolution;
 
 import java.util.function.Supplier;
 
@@ -82,13 +83,20 @@ public class Shooter extends BlazingModule {
     }
 
 
+    public void apply(ShooterSolution shooterSolution){
+        setRPM(shooterSolution.getSpeed());
+        setShooterPosition(shooterSolution.getAngle());
+    }
+
     @Override
     public void update() {
         shooterMotor.update();
         shooterMotor2.update();
     }
 
-
+    public double getRPM(){
+        return shooterMotor.getVelocity();
+    }
     @Override
     public void addTelemetry() {
         super.addTelemetry();
