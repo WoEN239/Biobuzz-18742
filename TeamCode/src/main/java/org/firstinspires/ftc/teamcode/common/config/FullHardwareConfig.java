@@ -97,11 +97,12 @@ public class FullHardwareConfig extends ElectronicsConfig {
                 .addMotor(Constants.transferMotor, DcMotorSimple.Direction.REVERSE)
                 .autowireTo(Transfer.class).build();
 
-        double maxTurretRangeScale = 360;
+        double maxTurretRangeScale = 253.8;
 
         SmartServo baseTurretServo = new SmartServo.builder(hardwareMap,Constants.turretServo1)
                 .setPwmRange(500,2500)
-                .setScale(0.05,0,0.94,maxTurretRangeScale)
+                .setDirection(Servo.Direction.FORWARD)
+                .setScale(0,0,1,maxTurretRangeScale)
                 .build();
 
 

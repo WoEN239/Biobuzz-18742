@@ -29,33 +29,35 @@ public class TeleOpCommonV2 extends BlazeCommon {
     private boolean await = false;
 
     private boolean awaitDoor = false;
-    private  Pose activePose;
+
+    public double target = -90;
+    private  Pose activePose ;
 
     private Pose activeTarget;
     public static double awaitDoorTime = 300;
     public static double awaitShootTime = 1600;
     private static double speedMultiplier = 1;
     public double startShootTime;
-    public static double rotateDrivetrain = -90;
+    public double rotateDrivetrain = -90;
     public static double shooterPosition = 65;
     public static double shooterTarget = 3700;
-    public static Pose resetPose = new Pose(0,0,Math.toDegrees(0));
+    public static Pose resetPose = new Pose(0,0,0);
 
     ShooterCalculator shooterCalculator = new ShooterCalculator();
 
     private Pose targetUp;
     private Pose targetDown;
 
-    public static double xTarget = 13;
-    public static double yTarget = 13;
+    public static double xTarget = 10;
+    public static double yTarget = 20;
     public static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
 
     public static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
 
 
-    public static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
+    public static Pose targetUpRed = new Pose(-16,yTarget,Math.toDegrees(0));
 
-    public static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
+    public static Pose targetDownRed = new Pose(-16,-yTarget,Math.toDegrees(0));
     AzimuthDistance azimuthDistance = new AzimuthDistance();
 
     @AutowireCustom(name = "follower")
@@ -112,10 +114,11 @@ public class TeleOpCommonV2 extends BlazeCommon {
     @Override
     public void update() {
         long startTime = System.currentTimeMillis();
-        activePose = follower.pose();
+        Pose followerPose = follower.pose();
+        activePose = new Pose(followerPose.y(), followerPose.x(),followerPose.heading());
         double heading = activePose.heading();
 
-        if(activePose.y() < 0){
+        if(activePose.y() > 0){
             activeTarget = targetUp;
         }
         else{
@@ -168,10 +171,12 @@ public class TeleOpCommonV2 extends BlazeCommon {
 
 
         azimuthDistance = PointCalculator.CalculateAzimuthAndDist(activePose,activeTarget);
+        azimuthDistance = new AzimuthDistance(normalizeTo360(azimuthDistance.getAzimuth()),azimuthDistance.getDistance());
         turret.setYaw(Math.toDegrees(heading));
-        turret.setPositionAbsolute(azimuthDistance.getAzimuth());
+        turret.setPositionAbsolute(normalizeTo360(target - azimuthDistance.getAzimuth()));
 
 
+        //90 - 126.9
         shootingLoop();
         ShooterSolution shooterSolution = SwitchShooterCalculator.getSolution(azimuthDistance.getDistance());
         shooterTarget = shooterSolution.getSpeed();
@@ -219,6 +224,8 @@ public class TeleOpCommonV2 extends BlazeCommon {
     public void addTelemetry() {
         telemetry.addData("Loop time",loopTime);
         telemetry.addData("Position" , activePose);
+        telemetry.addData("Heading",Math.toDegrees(activePose.heading()));
+        telemetry.addData("Target pose",activeTarget);
         telemetry.addData("azimuth to target",azimuthDistance.getAzimuth());
         telemetry.addData("distance",azimuthDistance.getDistance());
         telemetry.addData("target shooter speed",shooterTarget);
@@ -235,6 +242,14 @@ public class TeleOpCommonV2 extends BlazeCommon {
             rads = rads + Math.toRadians(360);
         }
         return  rads;
+    }
+
+    private double normalizeTo360(double angle) {
+        angle %= 360;
+        if (angle < 0) {
+            angle += 360;
+        }
+        return angle;
     }
 
 }

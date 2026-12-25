@@ -7,8 +7,8 @@ import com.acmerobotics.dashboard.config.Config;
 public class SwitchShooterCalculator {
 
     public static double closeRangeSpeed = 3800;
-    public static double closeRangeAngle = 55;
-    public static double midRangeSpeed=3700;
+    public static double closeRangeAngle = 15;
+    public static double midRangeSpeed=3850;
     public static double midRangeAngle = 70;
     public static double longRangeSpeed = 4300;
     public static double longRangeAngle = 65;

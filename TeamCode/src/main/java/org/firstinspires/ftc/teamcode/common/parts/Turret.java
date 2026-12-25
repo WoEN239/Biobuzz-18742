@@ -38,19 +38,26 @@ public class Turret extends BlazingModule {
     }
 
 
+    public void setTarget(double deegrees){
+
+
+
+    }
+
 
     @Override
     public void update() {
-        double currentYaw = yaw;
+        double currentYaw = normalizeTo360(yaw - 270 + 36.9);
+        double newPosition = normalizeTo360(positon);
         double targetAngle;
         if(!isRelative){
-            double error = positon - currentYaw;
+            double error = currentYaw - newPosition;
 
-            targetAngle = error + 90;
+            targetAngle = error ;
 
         }
         else {
-            targetAngle = positon + 90;
+            targetAngle = newPosition;
         }
 
         double servoTarget = normalizeTo360(targetAngle);
