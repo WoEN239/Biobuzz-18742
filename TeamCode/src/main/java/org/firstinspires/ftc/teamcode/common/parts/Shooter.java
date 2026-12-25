@@ -97,6 +97,12 @@ public class Shooter extends BlazingModule {
     public double getRPM(){
         return shooterMotor.getVelocity();
     }
+
+    @Override
+    public boolean isReady() {
+        return shooterMotor.isReady();
+    }
+
     @Override
     public void addTelemetry() {
         super.addTelemetry();

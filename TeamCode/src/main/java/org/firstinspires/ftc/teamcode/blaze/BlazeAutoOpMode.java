@@ -9,6 +9,7 @@ import java.util.List;
 public abstract class BlazeAutoOpMode<Core extends BlazeCommon> extends BlazeOpMode {
     protected Core  core;
     private List<Runnable> autoSequence;
+    private Runnable currentAction = null;
     protected int currentStep = 0;
     protected boolean autoStarted = false;
     @Override
@@ -30,13 +31,13 @@ public abstract class BlazeAutoOpMode<Core extends BlazeCommon> extends BlazeOpM
     }
 
 
-    protected void onNextStep(String eventTopic) {
+    protected void setTopicForStep(String eventTopic) {
         SyncTopicBus.subscribe(eventTopic, done -> runNextStep());
     }
 
     protected void runNextStep() {
         if (currentStep < autoSequence.size()) {
-            autoSequence.get(currentStep).run();
+            currentAction = autoSequence.get(currentStep);
             currentStep++;
         } else {
             stop();
@@ -50,6 +51,7 @@ public abstract class BlazeAutoOpMode<Core extends BlazeCommon> extends BlazeOpM
             autoStarted = true;
             runNextStep();
         }
+        currentAction.run();
     }
 
 

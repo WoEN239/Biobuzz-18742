@@ -3,10 +3,8 @@ package org.firstinspires.ftc.teamcode.auto;
 import static com.pedropathing.api.Paths.line;
 import static org.firstinspires.ftc.teamcode.common.OnlyCode.Poses.flipAlongY;
 import static org.firstinspires.ftc.teamcode.common.OnlyCode.Poses.fromVisualzier;
-import static org.firstinspires.ftc.teamcode.common.OnlyCode.Poses.toMM;
 
 import com.acmerobotics.dashboard.config.Config;
-import com.pedropathing.api.Paths;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
@@ -15,12 +13,12 @@ import org.firstinspires.ftc.teamcode.blaze.Alliance;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireCustom;
 import org.firstinspires.ftc.teamcode.blaze.Anotations.AutowireModule;
 import org.firstinspires.ftc.teamcode.blaze.BlazeCommon;
+import org.firstinspires.ftc.teamcode.blaze.MultiThread.SyncTopicBus;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.AzimuthDistance;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.PointCalculator;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.ShooterSolution;
 import org.firstinspires.ftc.teamcode.common.OnlyCode.SwitchShooterCalculator;
 import org.firstinspires.ftc.teamcode.common.parts.ActiveIntakeModule;
-import org.firstinspires.ftc.teamcode.common.parts.DriveTrain;
 import org.firstinspires.ftc.teamcode.common.parts.Shooter;
 import org.firstinspires.ftc.teamcode.common.parts.Transfer;
 import org.firstinspires.ftc.teamcode.common.parts.Turret;
@@ -28,20 +26,26 @@ import org.firstinspires.ftc.teamcode.common.parts.Turret;
 @Config
 public class AutoBotCoreV2 extends BlazeCommon {
     AzimuthDistance azimuthDistance;
-    Pose upShootPose = new Pose(-11,-59,Math.toRadians(90));
-
-
-    Pose firstPickupPose = new Pose(-63,-63,Math.toRadians(0));
-    Pose downShootPose = fromVisualzier(flipAlongY(upShootPose).withHeading(Math.toRadians(90)));
-
-    Path toFirstPickup = line(upShootPose,firstPickupPose).constant(Math.toRadians(0));
-    Path fromFirstPickup = line(firstPickupPose,upShootPose).constant(Math.toRadians(270));
 
     Pose activeTarget;
-    public static double waitForRpm = 3400;
-    public static Pose targetUp = new Pose(13,13,Math.toDegrees(0));
+    public static double awaitDoorTime = 300;
+    public static double awaitShootTime = 1600;
 
-    public static Pose targetDown= new Pose(13,-13,Math.toDegrees(0));
+    public static double xTarget = 13;
+    public static double yTarget = 13;
+
+    private static Pose targetUpBlue = new Pose(xTarget,yTarget,Math.toDegrees(0));
+
+    private static Pose targetDownBlue = new Pose(xTarget,-yTarget,Math.toDegrees(0));
+
+
+    private static Pose targetUpRed = new Pose(-xTarget,yTarget,Math.toDegrees(0));
+
+    private static Pose targetDownRed = new Pose(-xTarget,-yTarget,Math.toDegrees(0));
+
+    private Pose targetUp;
+
+    private Pose targetDown;
 
     public AutoBotCoreV2(Alliance alliance) {super(alliance);}
 
@@ -51,7 +55,7 @@ public class AutoBotCoreV2 extends BlazeCommon {
 
     private boolean awaitDoor = false;
 
-    public double startShootTime;
+    private double startShootTime;
     @AutowireCustom(name = "follower")
     Follower follower;
 
@@ -64,19 +68,10 @@ public class AutoBotCoreV2 extends BlazeCommon {
     @AutowireModule
     Transfer transfer;
 
-    boolean isFirstTime = true;
 
     @AutowireModule
     Turret turret;
 
-    enum States{
-        waitForSpinUp,
-        firstShoot,
-        driveToFirstPickup,
-        end
-    }
-
-    States currentState = States.waitForSpinUp;
 
 
     @Override
@@ -84,59 +79,92 @@ public class AutoBotCoreV2 extends BlazeCommon {
         follower.setPose(new Pose(0,0,0));
     }
 
-    public void switchStates(){
-        switch (currentState){
-            case waitForSpinUp:
-                if(!(shooter.getRPM() > waitForRpm)){
-                    nextState(States.firstShoot);
-                }
-            case firstShoot:
-                if(isFirstTime){
-                    startShooting();
-                    isFirstTime =false;
-                }
 
-                if(hasShooterShot()){
-                    follower.follow(toFirstPickup);
-                    intake.suck();
-                    transfer.suck();
-                    nextState(States.driveToFirstPickup);
-                }
-
-                break;
-            case driveToFirstPickup:
-                if(!follower.isBusy()){
-                    nextState(States.end);
-                }
-                break;
-            case end:
-                break;
-
-        }
-    }
-
-    public void nextState(States state){
-        currentState = state;
-    }
 
 
     @Override
     public void update() {
-        switchStates();
         shooterLogic();
-
         follower.update();
         super.update();
 
     }
 
+    @Override
+    public void onRedAlliance() {
+        targetUp = targetUpRed;
+        targetDown = targetDownRed;
+    }
 
-    private void startShooting(){
-        startShooting = true;
+    @Override
+    public void onBlueAlliance() {
+        targetUp = targetUpBlue;
+        targetDown = targetDownBlue;
     }
 
     private boolean hasShooterShot(){
         return hasShoot;
+    }
+
+
+    private void startShooting(){
+        startShooting = true;
+        nextStep();
+    }
+
+
+
+    int shooterState = 0;
+    public void actionShoot(){
+        switch (shooterState){
+            case 0:
+                if(shooter.isReady()){
+                    shooterState = 1;
+                }
+                break;
+            case 1:
+                startShooting();
+                shooterState = 2;
+                break;
+            case 2:
+                if(hasShooterShot()){
+                    shooterState = 0;
+                    nextStep();
+                }
+                break;
+        }
+
+    }
+
+
+
+    int followPathState = 0;
+    public void followPath(Path path){
+        switch (followPathState){
+            case 0:
+                follower.follow(path);
+                followPathState = 1;
+                break;
+            case 1:
+                if(!follower.isBusy()){
+                    followPathState = 0;
+                    nextStep();
+                }
+                break;
+        }
+
+    }
+
+    public void actionSuck(){
+        transfer.suck();
+        intake.suck();
+        nextStep();
+    }
+
+    public void actionStopSuck(){
+        transfer.stop();
+        intake.stop();
+        nextStep();
     }
 
 
@@ -152,13 +180,13 @@ public class AutoBotCoreV2 extends BlazeCommon {
             startShooting=false;
         }
 
-        if(awaitDoor && (System.currentTimeMillis() - startShootTime) > AutoConstants.awaitDoorTime){
+        if(awaitDoor && (System.currentTimeMillis() - startShootTime) > awaitDoorTime){
             transfer.suck();
             awaitDoor = false;
             await = true;
         }
 
-        if(await && (System.currentTimeMillis() - startShootTime) > AutoConstants.awaitShootTime){
+        if(await && (System.currentTimeMillis() - startShootTime) > awaitShootTime){
             transfer.stop();
             shooter.toggle();
             hasShoot = true;
@@ -178,5 +206,13 @@ public class AutoBotCoreV2 extends BlazeCommon {
 
         ShooterSolution calculated = SwitchShooterCalculator.getSolution(azimuthDistance.getDistance());
         shooter.apply(calculated);
+    }
+
+    private void nextStep(){
+        SyncTopicBus.publish("step",null);
+    }
+
+    public Follower getFollower() {
+        return follower;
     }
 }
