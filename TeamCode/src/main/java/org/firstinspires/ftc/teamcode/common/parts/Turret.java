@@ -38,22 +38,18 @@ public class Turret extends BlazingModule {
     }
 
 
-    public void setTarget(double deegrees){
-
-
-
-    }
-
 
     @Override
     public void update() {
-        double currentYaw = normalizeTo360(yaw - 270 + 36.9);
-        double newPosition = normalizeTo360(positon);
+        //no,hardware scale
+        double currentYaw = normalizeTo360(yaw-233.1);
+        double newPosition = positon;
         double targetAngle;
         if(!isRelative){
-            double error = currentYaw - newPosition;
-
-            targetAngle = error ;
+            // 0-0=0
+            //30-0 = 30
+            //works becouse CW servo and CCW pedro
+            targetAngle = currentYaw - newPosition;
 
         }
         else {

@@ -98,7 +98,11 @@ public class FullHardwareConfig extends ElectronicsConfig {
                 .autowireTo(Transfer.class).build();
 
         double maxTurretRangeScale = 253.8;
-
+        //53.1 min
+        //306,9 max
+        //realitive to robot forward
+        //and all of other normal target angles should work(0 front,90 left,270 right)
+        //make 0 scale 53.1 and 1 scale 306.9
         SmartServo baseTurretServo = new SmartServo.builder(hardwareMap,Constants.turretServo1)
                 .setPwmRange(500,2500)
                 .setDirection(Servo.Direction.FORWARD)

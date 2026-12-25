@@ -173,10 +173,14 @@ public class TeleOpCommonV2 extends BlazeCommon {
         azimuthDistance = PointCalculator.CalculateAzimuthAndDist(activePose,activeTarget);
         azimuthDistance = new AzimuthDistance(normalizeTo360(azimuthDistance.getAzimuth()),azimuthDistance.getDistance());
         turret.setYaw(Math.toDegrees(heading));
+
+        //remove this(just .getAzimuth())
+        //not sure,0/360 - 0,90 - 90,-90 - 270
+        //yup should work prolly(cause CW)
         turret.setPositionAbsolute(normalizeTo360(target - azimuthDistance.getAzimuth()));
 
 
-        //90 - 126.9
+
         shootingLoop();
         ShooterSolution shooterSolution = SwitchShooterCalculator.getSolution(azimuthDistance.getDistance());
         shooterTarget = shooterSolution.getSpeed();
